@@ -1,108 +1,119 @@
 # AUREN Watch Atelier
 
-AUREN Watch Atelier is an  e-commerce portfolio concept for a fictional luxury watch house. The storefront brings together twelve designs across the Meridian, Atlas, and Vesper collections, including six configurable watches.
+**[View the live storefront](https://auren-ecommerce-gules.vercel.app/)** · [Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [Validation](#testing-and-validation) · [Screenshots](#screenshots)
 
-![AUREN homepage with the Meridian watch hero and collection links](docs/screenshots/home.webp)
+AUREN Watch Atelier is a responsive e-commerce portfolio project for a fictional luxury watch house. The storefront presents 12 watch designs across the Meridian, Atlas, and Vesper collections, including six configurable models.
+
+**Portfolio scope.** Checkout, contact, and newsletter are simulations. The checkout uses sample details and displays a browser-local order summary.
+
+![AUREN homepage with the Meridian watch campaign and collection links](docs/screenshots/home.webp)
+
+## Objectives and design
+
+The project pairs an editorial watch catalogue with a shopping flow that lets visitors compare models, see how options affect price, and review an order. Warm neutrals, Cormorant Garamond headlines, Manrope interface text, and close-up photography give the three collections a consistent visual identity. Responsive layouts and reduced-motion support carry that design across phone, tablet, and desktop.
 
 ## Features
 
-- Editorial homepage with full-width campaigns, a craftsmanship showcase, and a timepiece selector. The mobile and tablet showcase crossfades between watches every 2.5 seconds. Desktop visitors can select a watch directly.
-- Catalogue search, collection filters, and price sorting, with shareable URLs.
-- Product galleries with desktop hover zoom, keyboard-accessible lightboxes, and touch swipe. Applicable configuration choices update the price before a watch is added to the bag.
-- Persistent wishlist and bag, quantity controls, undo for removals, and simulated checkout with an order summary. Contact and newsletter submissions are also simulations.
-- Responsive WebP photography, reduced-motion support, route-specific metadata, and a sitemap generated from the catalogue.
-
-## Screenshots
-
-| Desktop catalogue                                                                                                   | Mobile product gallery                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/catalogue.webp" width="720" alt="AUREN catalogue with filters, search, and watch cards"> | <img src="docs/screenshots/mobile-gallery.webp" width="275" alt="AUREN watch image open in the mobile lightbox"> |
+- Homepage watch showcase with timed image crossfades on phones and tablets and manual selection on desktop.
+- Shareable catalogue URLs that preserve search, collection filters, and price sorting.
+- Product configuration with live price updates, quantity controls, and calculated bag totals.
+- Desktop image zoom, a keyboard-accessible lightbox, and touch swipe in product galleries.
+- A wishlist and shopping bag saved in the browser, with undo for bag removals and a simulated order confirmation.
+- Responsive WebP photography, route-specific metadata, and a sitemap generated from the catalogue.
 
 ## Technology stack
 
-| Layer                    | Technologies                                                                                          |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Application              | React 19, TypeScript, TanStack Start and TanStack Router with server rendering and file-based routing |
-| Styling and interactions | Tailwind CSS 4, shadcn/ui primitives powered by Radix UI, Lucide icons, and Sonner notifications      |
-| Storefront state         | React state, browser storage, and Zod validation                                                      |
-| Build and hosting        | Vite 8, Nitro, and Bun with `bun.lock`                                                                |
-| Testing                  | Vitest and Testing Library                                                                            |
+| Area                 | Technologies                                                            |
+| -------------------- | ----------------------------------------------------------------------- |
+| Application          | React 19, TypeScript 5.9, TanStack Start, TanStack Router               |
+| Styling and UI       | Tailwind CSS 4, shadcn/ui primitives backed by Radix UI, Lucide, Sonner |
+| State and validation | React context, browser storage, Zod                                     |
+| Build and hosting    | Vite 8, Nitro, Bun with `bun.lock`, Vercel                              |
+| Testing and linting  | Vitest 4, Testing Library, ESLint                                       |
 
-## Local development
+## Architecture
+
+TanStack Start server-renders the file-based routes. The catalogue and product pages share one typed dataset. Pure functions handle catalogue queries, bag pricing, and wishlist updates. The bag and checkout read the same calculated subtotal, and the React shop provider restores saved state from the browser after hydration. The server entry serves `sitemap.xml` and `robots.txt`.
+
+```text
+src/
+  routes/             Storefront pages and shared route shell
+  components/
+    site/             Storefront components and interactions
+    ui/               shadcn/ui primitives
+  data/products.ts    Products, collections, and configurations
+  hooks/use-shop.tsx  Shop state and browser storage
+  lib/                Shop rules, simulated orders, images, and SEO
+  styles.css          Design tokens, typography, and motion
+  test/               Storefront tests
+public/images/        Optimised storefront photography
+docs/screenshots/     Live storefront screenshots
+```
+
+## Run locally
 
 Use Node.js 24.x and Bun 1.x.
 
 ```sh
+git clone https://github.com/Hamzacandesign/auren-ecommerce.git
 cd auren-ecommerce
 bun install --frozen-lockfile
 bun run dev --host 127.0.0.1 --port 8082 --strictPort
 ```
 
-Open the storefront at [localhost:8082](http://localhost:8082/).
+Open [the local storefront](http://127.0.0.1:8082/).
 
-```sh
-bun run test
-bun run typecheck
-bun run lint
-bun run build
-```
+## Testing and validation
 
-## AI-assisted development workflow
+The release checks used Node.js 24.16.0 and Bun 1.5.0 with a frozen lockfile. The Chromium checks ran against the Vercel build output served locally.
 
-The project evolved through AI-assisted implementation and human-guided design reviews. The workflow included iterating on responsive layouts, refining catalogue and shopping interactions, and reviewing the results in local browser previews. Watch specifications and configuration options live in `src/data/products.ts` as the source for catalogue content.
+| Check                 | Result                                                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bun run test`        | 37 tests passed across 4 test files                                                                                                                          |
+| `bun run typecheck`   | Passed                                                                                                                                                       |
+| `bun run lint`        | 0 errors and 1 React Fast Refresh warning in [the shop provider](src/hooks/use-shop.tsx#L160)                                                                |
+| `bun run build`       | Passed for the default build and the Vercel preset                                                                                                           |
+| Chromium smoke checks | 7 scenarios passed, covering catalogue controls, all 16 configuration choices, desktop and mobile galleries, bag and wishlist, simulated checkout, and forms |
 
-Before a release, review the rendered pages at phone, tablet, and desktop sizes and check the shopping flow, galleries, and navigation. Use the automated tests, TypeScript checks, and production build to verify the changes.
+## Deployment
 
-## Configuration
+Import the GitHub repository into Vercel and set `main` as the production branch. Use a Vercel preview to review the catalogue, a product page, and the simulated order flow before releasing.
 
-| Variable                  | Purpose                                                                                                                                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SITE_URL`           | Public origin, for example `https://auren.example`. Set it before a public build to enable canonical URLs, absolute Open Graph images, and the published origin in `/sitemap.xml` and `/robots.txt`. |
-| `VITE_PROMO_VIDEO_URL`    | Optional same-origin path or direct HTTPS URL for the homepage film. The section appears when a video is configured.                                                                                 |
-| `VITE_PROMO_CAPTIONS_URL` | Optional English WebVTT captions. Use the same origin or a caption host that allows cross-origin requests.                                                                                           |
+| Vercel setting            | Value                               |
+| ------------------------- | ----------------------------------- |
+| Framework preset          | TanStack Start                      |
+| Root directory            | Repository root (`.`)               |
+| Node.js version           | `24.x`                              |
+| Install command           | `bun install --frozen-lockfile`     |
+| Build command             | `bun run build`                     |
+| Output directory override | Off. Nitro writes `.vercel/output`. |
 
-These are public build-time values. Use `.env.local` for local settings and set the variables for each Vercel environment as needed. The site runs locally without configuration.
+Set the public build-time variable `VITE_SITE_URL` to the final storefront origin for canonical URLs, absolute sharing images, and crawler links. To enable the optional homepage film, set `VITE_PROMO_VIDEO_URL` and use `VITE_PROMO_CAPTIONS_URL` for WebVTT captions. [TanStack Start on Vercel](https://vercel.com/docs/frameworks/full-stack/tanstack-start)
 
-## Vercel deployment
+## AI-assisted development
 
-After release approval, publish the reviewed `main` branch to the GitHub repository for `auren-ecommerce`. Import that repository into Vercel, use the repository root, and confirm the production branch before the first deployment. A development branch can use a Preview Deployment. [Git deployments](https://vercel.com/docs/git)
+Hamza Khan directed the visual refinements through reviews of the running storefront. AI assistance supported implementation, debugging, responsive refinements, and documentation. The release review combined repository tests, production builds, and browser checks at phone, tablet, and desktop sizes.
 
-| Setting                   | Value                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| Framework preset          | TanStack Start                                                               |
-| Root directory            | Repository root (`.`).                                                       |
-| Node.js version           | `24.x`.                                                                      |
-| Install command           | `bun install --frozen-lockfile`.                                             |
-| Build command             | `bun run build`.                                                             |
-| Output Directory override | Off. Nitro writes `.vercel/output`.                                          |
-| Production environment    | Set `VITE_SITE_URL` to the final public origin. Film variables are optional. |
+## Screenshots
 
-Nitro selects the Vercel preset in the Vercel build environment. The Hobby plan is for personal, non-commercial use, which matches this portfolio project. [TanStack Start on Vercel](https://vercel.com/docs/frameworks/full-stack/tanstack-start) · [Vercel terms](https://vercel.com/legal/terms#4-hobby-plan)
+These views were captured from the live storefront. Select an image to open the full-size capture.
 
-Reproduce the Vercel build locally in PowerShell.
+### Catalogue
 
-```powershell
-$env:VERCEL = "1"
-$env:VERCEL_ENV = "preview"
-bun run build
-Remove-Item Env:VERCEL, Env:VERCEL_ENV
-```
+[![Desktop catalogue with collection filters, search, price sorting, and watch cards](docs/screenshots/catalogue.webp)](docs/screenshots/catalogue.webp)
 
-The website's sharing artwork is also ready for the repository's Social preview setting. [AUREN sharing image](public/images/auren-watch-atelier-social.jpg) · [GitHub social previews](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)
+### Product details
 
-## Project layout
+[![Atlas Diver 40 Navy with its image gallery, configuration options, and bag controls](docs/screenshots/product-details.webp)](docs/screenshots/product-details.webp)
 
-| Path                     | Purpose                                                     |
-| ------------------------ | ----------------------------------------------------------- |
-| `src/routes/`            | File-based storefront routes and shared page shell          |
-| `src/data/products.ts`   | Watches, configurations, collections, and catalogue imagery |
-| `src/lib/shop.ts`        | Catalogue, wishlist, and shopping bag rules                 |
-| `src/hooks/use-shop.tsx` | React state and browser storage                             |
-| `src/components/site/`   | Shared storefront components and interactions               |
-| `src/styles.css`         | AUREN design tokens, typography, and animation utilities    |
+### Mobile interface
+
+<a href="docs/screenshots/mobile-gallery.webp"><img src="docs/screenshots/mobile-gallery.webp" width="300" alt="Mobile Vesper 36 Slate page with compact navigation, image thumbnails, and product pricing"></a>
 
 ## Credits and licences
 
-The photography inventory records the supplied originals, storefront placements, and derivatives. [Photography inventory](docs/photography.md)
+The repository records photography sources and derivatives and includes third-party attribution notices. The production build generates `/dependency-licenses.md` for bundled dependencies. [Photography inventory](docs/photography.md) · [Third-party notices](public/third-party-notices.txt)
 
-The project uses Cormorant Garamond, Manrope, and shadcn/ui primitives. The source notices cover third-party credits, and production builds generate `/dependency-licenses.md` for bundled dependencies. [Third-party notices](public/third-party-notices.txt)
+## Author
+
+**Hamza Khan** · [LinkedIn](https://www.linkedin.com/in/hamzacandesign/)
