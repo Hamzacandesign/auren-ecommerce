@@ -1,6 +1,6 @@
 # AUREN Watch Atelier
 
-AUREN Watch Atelier is an AI-assisted e-commerce portfolio concept for a fictional luxury watch house. The storefront brings together twelve designs across the Meridian, Atlas, and Vesper collections, including six configurable watches.
+AUREN Watch Atelier is an  e-commerce portfolio concept for a fictional luxury watch house. The storefront brings together twelve designs across the Meridian, Atlas, and Vesper collections, including six configurable watches.
 
 ![AUREN homepage with the Meridian watch hero and collection links](docs/screenshots/home.webp)
 
